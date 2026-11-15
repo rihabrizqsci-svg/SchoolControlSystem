@@ -4,6 +4,15 @@ public class Student extends User {
     private String studentId;
     private String gradeLevel;
     private String major;
+    private String fullName; // الاسم الكامل (عمود full_name في جدول Students)
+
+    public String getFullName() {
+        return fullName == null || fullName.isBlank() ? getUsername() : fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
 
     // المُشيد الأول: يقبل 5 قيم (مخصص للواجهة الرسومية والشاشات)
     public Student(String username, String password, String studentId, String gradeLevel, String major) {
