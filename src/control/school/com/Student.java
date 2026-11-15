@@ -2,10 +2,23 @@ package control.school.com;
 
 public class Student extends User {
     private String studentId;
+    private String gradeLevel;
+    private String major;
 
+    // المُشيد الأول: يقبل 5 قيم (مخصص للواجهة الرسومية والشاشات)
+    public Student(String username, String password, String studentId, String gradeLevel, String major) {
+        super(username, password, "Student");
+        this.studentId = studentId;
+        this.gradeLevel = gradeLevel;
+        this.major = major;
+    }
+
+    // المُشيد الثاني: يقبل 3 قيم (مخصص لكلاس الـ Main الذي كتبته)
     public Student(String username, String password, String studentId) {
         super(username, password, "Student");
         this.studentId = studentId;
+        this.gradeLevel = "غير محدد";
+        this.major = "غير محدد";
     }
 
     public String getStudentId() {
@@ -16,8 +29,24 @@ public class Student extends User {
         this.studentId = studentId;
     }
 
+    public String getGradeLevel() {
+        return gradeLevel;
+    }
+
+    public void setGradeLevel(String gradeLevel) {
+        this.gradeLevel = gradeLevel;
+    }
+
+    public String getMajor() {
+        return major;
+    }
+
+    public void setMajor(String major) {
+        this.major = major;
+    }
+
     @Override
     public void showDashboard() {
-        System.out.println("Welcome Student: " + getUsername() + " | ID: " + studentId);
+        System.out.println("Welcome Student Dashboard: " + getUsername() + " | Student ID: " + studentId);
     }
 }
