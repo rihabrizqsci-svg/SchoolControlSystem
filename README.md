@@ -39,27 +39,31 @@ Every user signs in through one login screen; the system opens the dashboard tha
 - **Grade bands:** Excellent ≥ 85 · Very Good ≥ 75 · Good ≥ 65 · Pass ≥ 50 · Weak < 50
 - **Success rule:** total ≥ 50 **and** final exam ≥ 40% of its maximum
 
-### Project structure
+### Four-layer architecture (Sprint 3)
 
-```
-src/control/school/com/
-├── User, Person, Administrator, Teacher, Student, Guardian   # model classes
-├── GradeRecord, AttendanceRecord, GradeAppeal, SubjectResult # data objects
-├── AttendanceStatus, AssessmentComponent                     # enums
-├── Validatable, ValidationException, AuthenticationException
-├── ResultCalculator                                          # grade bands & success rules
-├── DatabaseConnection, DbUtil                                # JDBC connection & helpers
-├── UserDAO, StudentDAO, GradeDAO, AttendanceDAO, AppealDAO   # data access
-├── Main                                                      # entry point
-└── ui/
-    ├── UITheme, BasePage, BaseDashboard                      # shared look & layout
-    ├── LoginFrame
-    ├── AdminDashboard, TeacherDashboard, StudentDashboard, GuardianDashboard
-    └── StudentsPage, UsersPage, ApproveGradesPage, AppealsAdminPage,
-        AttendancePage, EnterGradesPage, StudentAppealPage, ...
-database/
-└── SchoolControlDB.sql                                       # schema + sample data
-```
+| Layer | Package | Contents |
+|---|---|---|
+| 1. Presentation | `control.school.com.presentation` | Swing screens: login, dashboards, pages, dialogs, `UITheme` |
+| 2. Application | `control.school.com.application` | Services (`AuthService`, `StudentService`, `GradeService`, `DashboardService`, …) and `reports` |
+| 3. Domain | `control.school.com.domain` | `User` hierarchy, records, enums, `ResultCalculator`, `UserFactory`, exceptions |
+| 4. Data Access | `control.school.com.dataaccess` | `DatabaseConnection` (Singleton), `DbUtil`, DAOs |
+
+Each layer only calls the layer below it; screens never touch JDBC.
+
+### Design patterns
+- **Singleton** — `DatabaseConnection` (one shared connection)
+- **Factory Method** — `UserFactory` (creates the right `User` subtype)
+- **Strategy** — `Report` interface (each report is a strategy)
+- **Template Method** — `AbstractReport.generate()`
+
+### Dashboard & reports
+- Dashboard: students, teachers, subjects, pending grades, open appeals, attendance rate, students-per-class bar chart, pass-rate meter.
+- Reports (print / export to Excel): students by class · overall results · attendance summary · subject performance.
+
+### Documentation
+- `docs/S3_262605.pdf` — Sprint 3 report (statistical analysis, class diagrams, architecture)
+- `docs/diagrams/*.svg` — class diagrams
+- `doc/` — generated JavaDoc (open `doc/index.html`)
 
 ### Database
 SQL Server database `SchoolControlDB`:
@@ -77,7 +81,7 @@ SQL Server database `SchoolControlDB`:
 ### How to run
 **Requirements:** JDK 21, SQL Server (Express), Microsoft JDBC Driver for SQL Server (`mssql-jdbc`), Eclipse IDE.
 
-1. Open `database/SchoolControlDB.sql` in SQL Server Management Studio and execute it.
+1. Open `database/SchoolControlDB.sql` in SQL Server Management Studio and execute it, then (optional) `database/SampleData.sql` for demo data.
 2. Check the server name, user and password in `DatabaseConnection.java`.
 3. Import the project into Eclipse and add the `mssql-jdbc` JAR to the build path.
 4. Run `control.school.com.Main`.
@@ -91,8 +95,6 @@ SQL Server database `SchoolControlDB`:
 | Student | `student1` | `stud123` |
 | Guardian | `guardian1` | `guard123` |
 
-### Planned (next sprint)
-Academic structure (years, terms, classes) · Exam schedules and committees · Student fees · Online exams and question bank · Backup and audit log
 
 ---
 
@@ -148,12 +150,22 @@ Academic structure (years, terms, classes) · Exam schedules and committees · S
 | `GradeAppeals` | تظلمات الطلاب وقرار الإدارة |
 | `GuardianStudents` | ربط أولياء الأمور بأبنائهم |
 
-هيكل المجلدات موضح في القسم الإنجليزي.
+### معمارية الطبقات الأربع (Sprint 3)
+| الطبقة | الحزمة |
+|---|---|
+| 1. العرض (الشاشات) | `presentation` |
+| 2. التطبيق (الخدمات والتقارير) | `application` |
+| 3. المجال (منطق العمل) | `domain` |
+| 4. الوصول للبيانات | `dataaccess` |
+
+أنماط التصميم: **Singleton** في `DatabaseConnection`، و**Factory Method** في `UserFactory`، و**Strategy** في واجهة `Report`، و**Template Method** في `AbstractReport`.
+
+لوحة التحكم تعرض الإحصائيات ورسماً بيانياً، وشاشة التقارير فيها 4 تقارير قابلة للطباعة والتصدير إلى Excel. التقرير الكامل في `docs/S3_262605.pdf`.
 
 ### طريقة التشغيل
 **المتطلبات:** JDK 21، و SQL Server (Express)، وتعريف JDBC الخاص بـ SQL Server (`mssql-jdbc`)، وبيئة Eclipse.
 
-1. افتح الملف `database/SchoolControlDB.sql` في SQL Server Management Studio ونفّذه.
+1. افتح الملف `database/SchoolControlDB.sql` في SQL Server Management Studio ونفّذه، ثم (اختياري) `database/SampleData.sql` لبيانات تجريبية.
 2. تأكد من اسم السيرفر واسم المستخدم وكلمة المرور في `DatabaseConnection.java`.
 3. افتح المشروع في Eclipse وأضف ملف `mssql-jdbc` إلى الـ Build Path.
 4. شغّل الكلاس `control.school.com.Main`.
@@ -167,7 +179,5 @@ Academic structure (years, terms, classes) · Exam schedules and committees · S
 | طالب | `student1` | `stud123` |
 | ولي أمر | `guardian1` | `guard123` |
 
-### المخطط له في المرحلة القادمة
-الهيكل الأكاديمي (السنوات والفصول والصفوف) · جداول الامتحانات واللجان · رسوم الطلاب · الامتحانات الإلكترونية وبنك الأسئلة · النسخ الاحتياطي وسجل العمليات
 
 </div>
