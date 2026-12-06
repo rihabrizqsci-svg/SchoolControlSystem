@@ -1,5 +1,6 @@
 # GitHub language statistics: count only the Java source code.
-# The SQL scripts in database/ stay in the repository but are not counted as a language.
+# The SQL scripts stay in the repository but are not counted as a language.
 *.sql linguist-detectable=false
-database/** linguist-documentation
+*.sql linguist-vendored
+database/** linguist-vendored
 docs/** linguist-documentation
