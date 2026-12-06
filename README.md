@@ -1,91 +1,106 @@
-# School Control System · نظام الكنترول المدرسي
+<div align="center">
+
+# 🎓 School Control System
+### نظام الكنترول المدرسي
+
+**A desktop system for managing a school's examinations, grades, attendance and results — with a fully Arabic, right-to-left interface.**
+
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Swing](https://img.shields.io/badge/GUI-Swing-5382A1?style=for-the-badge)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-Express-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
+![Eclipse](https://img.shields.io/badge/IDE-Eclipse-2C2255?style=for-the-badge&logo=eclipseide&logoColor=white)
+![OOP](https://img.shields.io/badge/Design-OOP-1F4E79?style=for-the-badge)
+![UI](https://img.shields.io/badge/UI-Arabic%20RTL-2E7D32?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
 **[English](#english) · [العربية](#arabic)**
 
+<img src="docs/screenshots/dashboard.png" alt="Administrator dashboard" width="850">
+
+</div>
+
+---
+
 <a id="english"></a>
 
-## English
+## 📌 About
 
-A desktop application for managing a school's examination and results cycle: students, attendance, grades, grade approval, results and grade appeals.
-Built with **Java (Swing)** and **SQL Server** as the course project for **PGCS653 – Advanced Object-Oriented Programming**, Omar Al-Mukhtar University, Fall 2026.
-The user interface is in Arabic (right-to-left).
+**School Control System** helps a school's control office run the whole examination cycle from one place: students and guardians, daily attendance, entering marks, approving grades, calculating results and handling grade appeals.
 
-### Features by user role
+It was built with **Java (Swing)** and **SQL Server** as the course project for **PGCS653 – Advanced Object-Oriented Programming**, Department of Computer Science, **Omar Al-Mukhtar University**, Fall 2026.
+
+## 🖼️ Screenshots
+
+| Login | Administrator dashboard |
+|:---:|:---:|
+| <img src="docs/screenshots/login.png" alt="Login screen" width="420"> | <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="420"> |
+
+## ✨ Features
 
 | Role | What they can do |
 |---|---|
-| **Administrator** | Dashboard statistics · Manage students and link them to guardians · Manage user accounts and roles · Approve entered grades · Review and decide on grade appeals |
-| **Teacher** | Record daily attendance (present / absent / late) · Enter marks per assessment component (coursework 20, midterm 30, final 50) |
-| **Student** | View approved results with totals, grade bands and pass/fail · View attendance history · Submit a grade appeal and follow its status |
-| **Guardian** | View the results and attendance of their linked children |
+| 👨‍💼 **Administrator** | Live dashboard (students, teachers, subjects, pending grades, open appeals, attendance rate, charts) · Manage students and link them to guardians · Manage user accounts and roles · Approve entered grades · Decide on grade appeals · Printable reports with export to Excel |
+| 👩‍🏫 **Teacher** | Record daily attendance (present / absent / late) · Enter marks per assessment component (coursework 20, midterm 30, final 50) |
+| 🎒 **Student** | View approved results with totals, grade bands and pass / fail · View attendance history · Submit a grade appeal and follow its status |
+| 👪 **Guardian** | Follow the results and attendance of their linked children |
 
-Every user signs in through one login screen; the system opens the dashboard that matches the account's role.
+Every user signs in through **one login screen**, and the system opens the dashboard that matches the account's role.
 
-### Object-Oriented Design
+## 🧱 Object-Oriented Design
 
 | Concept | Where it is applied |
 |---|---|
-| **Encapsulation** | All model classes keep their fields `private` and expose getters/setters |
-| **Inheritance** | `Administrator`, `Teacher`, `Student`, `Guardian` extend `User`; all screens extend `BasePage`; all dashboards extend `BaseDashboard` |
-| **Abstract classes** | `User` (abstract `showDashboard()`), `BasePage`, `BaseDashboard` (abstract `buildPages()`) |
+| **Encapsulation** | All model classes keep their fields `private` and expose getters / setters |
+| **Inheritance** | `Administrator`, `Teacher`, `Student`, `Guardian` extend `User`; screens extend `BasePage`; dashboards extend `BaseDashboard` |
+| **Abstract classes** | `User` (`showDashboard()`), `BasePage`, `BaseDashboard` (`buildPages()`) |
 | **Interfaces** | `Validatable`, implemented by `GradeRecord` and `GradeAppeal` |
-| **Overriding / Polymorphism** | `showDashboard()` in every user type; `buildPages()` and `onShow()` in every dashboard and page; `UserDAO.login()` returns the correct `User` subtype |
-| **Records** | `GradeRecord`, `AttendanceRecord` |
-| **Enums** | `AttendanceStatus`, `AssessmentComponent` |
-| **Exception handling** | Custom `AuthenticationException` and `ValidationException`; `try-with-resources` for JDBC; transactions with `rollback()` on failure |
+| **Polymorphism** | `showDashboard()` in every user type; `UserDAO.login()` returns the right `User` subtype |
+| **Records & Enums** | `GradeRecord`, `AttendanceRecord` · `AttendanceStatus`, `AssessmentComponent` |
+| **Exception handling** | Custom `AuthenticationException` and `ValidationException`, `try-with-resources` for JDBC, transactions with `rollback()` |
 
-### Result calculation
+## 📊 Result calculation
 `ResultCalculator` groups a student's approved marks by subject and applies:
 - **Grade bands:** Excellent ≥ 85 · Very Good ≥ 75 · Good ≥ 65 · Pass ≥ 50 · Weak < 50
 - **Success rule:** total ≥ 50 **and** final exam ≥ 40% of its maximum
 
-### Four-layer architecture (Sprint 3)
+## 🗂️ Project structure
 
-| Layer | Package | Contents |
-|---|---|---|
-| 1. Presentation | `control.school.com.presentation` | Swing screens: login, dashboards, pages, dialogs, `UITheme` |
-| 2. Application | `control.school.com.application` | Services (`AuthService`, `StudentService`, `GradeService`, `DashboardService`, …) and `reports` |
-| 3. Domain | `control.school.com.domain` | `User` hierarchy, records, enums, `ResultCalculator`, `UserFactory`, exceptions |
-| 4. Data Access | `control.school.com.dataaccess` | `DatabaseConnection` (Singleton), `DbUtil`, DAOs |
+```
+src/control/school/com
+├── Main.java          entry point
+├── presentation/      Swing screens, dashboards, dialogs, theme and icons
+├── application/       services (login, students, grades, attendance, appeals) and reports
+├── domain/            users, records, enums, result calculation, validation
+└── dataaccess/        database connection and DAO classes
+database/              SchoolControlDB.sql (schema) · SampleData.sql (demo data)
+lib/                   Microsoft JDBC driver for SQL Server
+docs/                  class diagrams, JavaDoc, screenshots
+```
 
-Each layer only calls the layer below it; screens never touch JDBC.
-
-### Design patterns
-- **Singleton** — `DatabaseConnection` (one shared connection)
-- **Factory Method** — `UserFactory` (creates the right `User` subtype)
-- **Strategy** — `Report` interface (each report is a strategy)
-- **Template Method** — `AbstractReport.generate()`
-
-### Dashboard & reports
-- Dashboard: students, teachers, subjects, pending grades, open appeals, attendance rate, students-per-class bar chart, pass-rate meter.
-- Reports (print / export to Excel): students by class · overall results · attendance summary · subject performance.
-
-### Documentation
-- `docs/diagrams/*.svg` — class diagrams
-- `doc/` — generated JavaDoc (open `doc/index.html`)
-
-### Database
+## 🗄️ Database
 SQL Server database `SchoolControlDB`:
 
 | Table | Purpose |
 |---|---|
 | `Users` | Login accounts and roles |
-| `Students` | Student records, linked to `Users` by `user_id` |
+| `Students` | Student records, linked to `Users` |
 | `Subjects` | Subjects taught |
-| `Grades` | Mark per student, subject and assessment component, plus approval flag |
-| `Attendance` | Daily attendance per student |
+| `Grades` | Mark per student, subject and component, with approval status |
+| `Attendance` | Daily attendance |
 | `GradeAppeals` | Student appeals and the administrator's decision |
 | `GuardianStudents` | Links guardians to their children |
 
-### How to run
-**Requirements:** JDK 21, SQL Server (Express), Microsoft JDBC Driver for SQL Server (`mssql-jdbc`), Eclipse IDE.
+## 🚀 Getting started
 
-1. Open `database/SchoolControlDB.sql` in SQL Server Management Studio and execute it, then (optional) `database/SampleData.sql` for demo data.
-2. Check the server name, user and password in `DatabaseConnection.java`.
-3. Import the project into Eclipse and add the `mssql-jdbc` JAR to the build path.
-4. Run `control.school.com.Main`.
+**Requirements:** JDK 21+ · SQL Server (Express) on port **1433** with SQL authentication (`sa`)
 
-### Sample accounts
+1. **Create the database:** open `database/SchoolControlDB.sql` in SQL Server Management Studio and execute it, then `database/SampleData.sql` for demo data.
+2. **Check the connection** (server, user, password) in `src/control/school/com/dataaccess/DatabaseConnection.java`.
+3. **Run it:**
+   - **From Eclipse:** *File → Import → Existing Projects into Workspace*, select the project, then run `control.school.com.Main`. The JDBC driver is already included in `lib/`.
+   - **Without Eclipse:** download `SchoolControlSystem.jar` from **[Releases](../../releases)** and run `java -jar SchoolControlSystem.jar`.
+
+### 🔑 Demo accounts
 
 | Role | Username | Password |
 |---|---|---|
@@ -94,6 +109,15 @@ SQL Server database `SchoolControlDB`:
 | Student | `student1` | `stud123` |
 | Guardian | `guardian1` | `guard123` |
 
+## 👩‍💻 Author
+
+**Eng. Rehab Alnuwaisri** — Postgraduate student, Department of Computer Science, Omar Al-Mukhtar University
+GitHub: [@rihabrizqsci-svg](https://github.com/rihabrizqsci-svg)
+
+⭐ If you find this project useful, please give it a star!
+
+## 📄 License
+This project is released under the [MIT License](LICENSE).
 
 ---
 
@@ -101,63 +125,51 @@ SQL Server database `SchoolControlDB`:
 
 <div dir="rtl">
 
-## العربية
+## 📌 نبذة عن المشروع
 
-تطبيق سطح مكتب لإدارة دورة الامتحانات والنتائج في المدرسة: الطلاب، والحضور، والدرجات واعتمادها، والنتائج، وتظلمات الدرجات.
-مبني بلغة **Java (Swing)** وقاعدة بيانات **SQL Server**، كمشروع لمقرر **PGCS653 – البرمجة كائنية التوجه المتقدمة**، جامعة عمر المختار، خريف 2026.
-واجهة البرنامج باللغة العربية (من اليمين لليسار).
+**نظام الكنترول المدرسي** يساعد مكتب الكنترول في المدرسة على إدارة دورة الامتحانات كاملة من مكان واحد: الطلاب وأولياء الأمور، والحضور اليومي، وإدخال الدرجات واعتمادها، وحساب النتائج، ومتابعة تظلمات الدرجات.
 
-### المميزات حسب نوع المستخدم
+مبني بلغة **Java (Swing)** وقاعدة بيانات **SQL Server**، كمشروع لمقرر **PGCS653 – البرمجة كائنية التوجه المتقدمة**، قسم علوم الحاسوب، **جامعة عمر المختار**، خريف 2026.
+واجهة البرنامج **عربية بالكامل** ومن اليمين لليسار.
+
+## ✨ المميزات
 
 | المستخدم | الصلاحيات |
 |---|---|
-| **المدير** | إحصائيات لوحة التحكم · إدارة الطلاب وربطهم بأولياء الأمور · إدارة حسابات المستخدمين وصلاحياتهم · اعتماد الدرجات · مراجعة تظلمات الدرجات والبت فيها |
-| **المعلم** | تسجيل الحضور اليومي (حاضر / غائب / متأخر) · إدخال الدرجات لكل مكون (أعمال السنة 20، النصفي 30، النهائي 50) |
-| **الطالب** | عرض النتائج المعتمدة مع المجموع والتقدير وحالة النجاح · عرض سجل الحضور · تقديم تظلم ومتابعة حالته |
-| **ولي الأمر** | عرض نتائج وحضور أبنائه المرتبطين بحسابه |
+| 👨‍💼 **المدير** | لوحة تحكم بالإحصائيات والرسوم البيانية · إدارة الطلاب وربطهم بأولياء الأمور · إدارة حسابات المستخدمين وصلاحياتهم · اعتماد الدرجات · البت في التظلمات · تقارير قابلة للطباعة والتصدير إلى Excel |
+| 👩‍🏫 **المعلم** | تسجيل الحضور اليومي (حاضر / غائب / متأخر) · إدخال الدرجات لكل مكون (أعمال السنة 20، النصفي 30، النهائي 50) |
+| 🎒 **الطالب** | عرض النتائج المعتمدة مع المجموع والتقدير وحالة النجاح · عرض سجل الحضور · تقديم تظلم ومتابعة حالته |
+| 👪 **ولي الأمر** | متابعة نتائج وحضور أبنائه المرتبطين بحسابه |
 
-يدخل كل مستخدم من شاشة دخول واحدة، ويفتح النظام لوحة التحكم المناسبة لصلاحيته.
+يدخل كل مستخدم من **شاشة دخول واحدة**، ويفتح النظام لوحة التحكم المناسبة لصلاحيته.
 
-### التصميم كائني التوجه (OOP)
+## 🧱 التصميم كائني التوجه (OOP)
 
 | المفهوم | مكان تطبيقه |
 |---|---|
-| **التغليف (Encapsulation)** | كل حقول الكلاسات `private` مع دوال getters و setters |
-| **الوراثة (Inheritance)** | `Administrator` و`Teacher` و`Student` و`Guardian` ترث من `User`، وكل الصفحات ترث من `BasePage`، وكل لوحات التحكم ترث من `BaseDashboard` |
-| **الكلاسات المجردة (Abstract)** | `User` و`BasePage` و`BaseDashboard` |
-| **الواجهات (Interfaces)** | `Validatable`، يطبقها `GradeRecord` و`GradeAppeal` |
-| **إعادة التعريف وتعدد الأشكال** | `showDashboard()` في كل أنواع المستخدمين، و`buildPages()` و`onShow()` في الشاشات، و`UserDAO.login()` يرجع النوع المناسب من `User` |
-| **Records** | `GradeRecord` و`AttendanceRecord` |
-| **Enums** | `AttendanceStatus` و`AssessmentComponent` |
-| **معالجة الاستثناءات** | الاستثناءات المخصصة `AuthenticationException` و`ValidationException`، و`try-with-resources` مع JDBC، والمعاملات مع `rollback()` عند الفشل |
+| **التغليف** | كل حقول الكلاسات `private` مع دوال getters و setters |
+| **الوراثة** | `Administrator` و`Teacher` و`Student` و`Guardian` ترث من `User`، والشاشات ترث من `BasePage`، ولوحات التحكم ترث من `BaseDashboard` |
+| **الكلاسات المجردة** | `User` و`BasePage` و`BaseDashboard` |
+| **الواجهات** | `Validatable`، يطبقها `GradeRecord` و`GradeAppeal` |
+| **تعدد الأشكال** | `showDashboard()` في كل أنواع المستخدمين، و`UserDAO.login()` يرجع النوع المناسب من `User` |
+| **Records و Enums** | `GradeRecord` و`AttendanceRecord` · `AttendanceStatus` و`AssessmentComponent` |
+| **معالجة الاستثناءات** | استثناءات مخصصة `AuthenticationException` و`ValidationException`، و`try-with-resources` مع JDBC، والمعاملات مع `rollback()` |
 
-### حساب النتائج
-الكلاس `ResultCalculator` يجمع درجات الطالب المعتمدة حسب المادة ويطبق:
+## 📊 حساب النتائج
 - **التقديرات:** ممتاز ≥ 85 · جيد جداً ≥ 75 · جيد ≥ 65 · مقبول ≥ 50 · ضعيف أقل من 50
 - **قاعدة النجاح:** المجموع ≥ 50 **و** درجة النهائي لا تقل عن 40% من درجته
 
-### قاعدة البيانات
-قاعدة بيانات SQL Server باسم `SchoolControlDB`:
+## 🚀 طريقة التشغيل
 
-| الجدول | الوظيفة |
-|---|---|
-| `Users` | حسابات الدخول والصلاحيات |
-| `Students` | بيانات الطلاب، مرتبطة بـ `Users` عن طريق `user_id` |
-| `Subjects` | المواد الدراسية |
-| `Grades` | درجة الطالب في كل مادة ومكون، مع حالة الاعتماد |
-| `Attendance` | الحضور اليومي |
-| `GradeAppeals` | تظلمات الطلاب وقرار الإدارة |
-| `GuardianStudents` | ربط أولياء الأمور بأبنائهم |
+**المتطلبات:** JDK 21 أو أحدث · SQL Server (Express) على المنفذ **1433** مع تفعيل الدخول بالمستخدم `sa`
 
-### طريقة التشغيل
-**المتطلبات:** JDK 21، و SQL Server (Express)، وتعريف JDBC الخاص بـ SQL Server (`mssql-jdbc`)، وبيئة Eclipse.
+1. **إنشاء قاعدة البيانات:** افتح `database/SchoolControlDB.sql` في SQL Server Management Studio ونفّذه، ثم `database/SampleData.sql` للبيانات التجريبية.
+2. **إعدادات الاتصال** (السيرفر واسم المستخدم وكلمة المرور) في الملف `DatabaseConnection.java`.
+3. **التشغيل:**
+   - **من Eclipse:** *File ← Import ← Existing Projects into Workspace*، ثم شغّل `control.school.com.Main`. مكتبة SQL Server موجودة مسبقاً في فولدر `lib`.
+   - **بدون Eclipse:** حمّل الملف `SchoolControlSystem.jar` من صفحة **[Releases](../../releases)** وشغّله بالأمر `java -jar SchoolControlSystem.jar`.
 
-1. افتح الملف `database/SchoolControlDB.sql` في SQL Server Management Studio ونفّذه، ثم (اختياري) `database/SampleData.sql` لبيانات تجريبية.
-2. تأكد من اسم السيرفر واسم المستخدم وكلمة المرور في `DatabaseConnection.java`.
-3. افتح المشروع في Eclipse وأضف ملف `mssql-jdbc` إلى الـ Build Path.
-4. شغّل الكلاس `control.school.com.Main`.
-
-### الحسابات التجريبية
+### 🔑 الحسابات التجريبية
 
 | الصلاحية | اسم المستخدم | كلمة المرور |
 |---|---|---|
@@ -166,5 +178,10 @@ SQL Server database `SchoolControlDB`:
 | طالب | `student1` | `stud123` |
 | ولي أمر | `guardian1` | `guard123` |
 
+## 👩‍💻 تصميم وتطوير
+
+**م. رحاب النويصري** — طالبة دراسات عليا، قسم علوم الحاسوب، جامعة عمر المختار
+
+⭐ إذا أعجبك المشروع لا تنسَ وضع نجمة!
 
 </div>

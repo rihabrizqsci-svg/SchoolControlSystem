@@ -1,5 +1,8 @@
 /bin/
 
+# Runnable jar - uploaded to GitHub Releases, not kept in the repository
+/dist/
+
 # Submission files sent to the doctor - kept outside the repository
 /S3_262605.zip
 /docs/S3_262605.pdf
