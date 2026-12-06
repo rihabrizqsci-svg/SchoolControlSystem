@@ -61,7 +61,6 @@ Each layer only calls the layer below it; screens never touch JDBC.
 - Reports (print / export to Excel): students by class · overall results · attendance summary · subject performance.
 
 ### Documentation
-- `docs/S3_262605.pdf` — Sprint 3 report (statistical analysis, class diagrams, architecture)
 - `docs/diagrams/*.svg` — class diagrams
 - `doc/` — generated JavaDoc (open `doc/index.html`)
 
@@ -149,18 +148,6 @@ SQL Server database `SchoolControlDB`:
 | `Attendance` | الحضور اليومي |
 | `GradeAppeals` | تظلمات الطلاب وقرار الإدارة |
 | `GuardianStudents` | ربط أولياء الأمور بأبنائهم |
-
-### معمارية الطبقات الأربع (Sprint 3)
-| الطبقة | الحزمة |
-|---|---|
-| 1. العرض (الشاشات) | `presentation` |
-| 2. التطبيق (الخدمات والتقارير) | `application` |
-| 3. المجال (منطق العمل) | `domain` |
-| 4. الوصول للبيانات | `dataaccess` |
-
-أنماط التصميم: **Singleton** في `DatabaseConnection`، و**Factory Method** في `UserFactory`، و**Strategy** في واجهة `Report`، و**Template Method** في `AbstractReport`.
-
-لوحة التحكم تعرض الإحصائيات ورسماً بيانياً، وشاشة التقارير فيها 4 تقارير قابلة للطباعة والتصدير إلى Excel. التقرير الكامل في `docs/S3_262605.pdf`.
 
 ### طريقة التشغيل
 **المتطلبات:** JDK 21، و SQL Server (Express)، وتعريف JDBC الخاص بـ SQL Server (`mssql-jdbc`)، وبيئة Eclipse.
