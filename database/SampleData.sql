@@ -1,6 +1,8 @@
 -- =============================================================
 --  School Control System - بيانات تجريبية للعرض (Sprint 3)
 --  شغّل هذا الملف بعد SchoolControlDB.sql حتى تظهر بيانات في لوحة التحكم والتقارير.
+--  الإصدار 4: معلم لكل مادة، وولي أمر له أكثر من ابن، ورسائل تجريبية.
+--  الإصدار 5: كل الدرجات والحضور التجريبية تُنسب للفصل الحالي.
 --  آمن للتشغيل أكثر من مرة: لا يضيف أي سجل موجود مسبقاً.
 -- =============================================================
 USE SchoolControlDB;
@@ -47,16 +49,16 @@ BEGIN
     SET @i += 1;
 END
 
--- ---------- 2) الدرجات: كل طالب × كل مادة × 3 مكونات ----------
+-- ---------- 2) الدرجات: كل طالب × كل مادة × 3 مكونات (حسب التوزيع الافتراضي 20 / 30 / 50) ----------
 -- كل المواد معتمدة ما عدا "الحاسوب" (تبقى بانتظار الاعتماد لعرضها في صفحة الاعتماد)
-DECLARE @todo TABLE (rn INT IDENTITY(1,1), student_id INT, subject_id INT, comp NVARCHAR(20), score DECIMAL(5,2), approved BIT);
+DECLARE @todo TABLE (rn INT IDENTITY(1,1), student_id INT, subject_id INT, comp NVARCHAR(30), score DECIMAL(5,2), approved BIT);
 INSERT INTO @todo (student_id, subject_id, comp, score, approved)
 SELECT s.student_id, sub.subject_id, c.comp,
        c.minv + ABS(CHECKSUM(s.student_code + sub.subject_name + c.comp)) % (c.maxv - c.minv + 1),
        CASE WHEN sub.subject_name = N'الحاسوب' THEN 0 ELSE 1 END
 FROM Students s
 CROSS JOIN Subjects sub
-CROSS JOIN (VALUES ('COURSEWORK', 10, 20), ('MIDTERM', 12, 30), ('FINAL', 15, 50)) c(comp, minv, maxv)
+CROSS JOIN (VALUES (N'أعمال السنة', 10, 20), (N'الامتحان النصفي', 12, 30), (N'الامتحان النهائي', 15, 50)) c(comp, minv, maxv)
 WHERE s.student_code LIKE 'ST-2026-%'
   AND NOT EXISTS (SELECT 1 FROM Grades g WHERE g.student_id = s.student_id AND g.subject_id = sub.subject_id
                                           AND g.assessment_name = c.comp);
@@ -94,6 +96,79 @@ IF NOT EXISTS (SELECT 1 FROM GradeAppeals WHERE studentId = 'ST-2026-003')
 IF NOT EXISTS (SELECT 1 FROM GradeAppeals WHERE studentId = 'ST-2026-007')
     INSERT INTO GradeAppeals (studentId, subject, reason, status)
     VALUES ('ST-2026-007', N'الفيزياء', N'لم تُحتسب درجة المشروع ضمن أعمال السنة', 'Pending');
+-- ---------- 5) المعلمون: لكل مادة معلم خاص بها ----------
+DECLARE @t TABLE (n INT IDENTITY(1,1), username VARCHAR(50), full_name NVARCHAR(100), subject NVARCHAR(100));
+INSERT INTO @t (username, full_name, subject) VALUES
+    ('teacher1', N'أ. أحمد',          N'الرياضيات'),
+    ('teacher2', N'أ. فاطمة سالم',    N'الفيزياء'),
+    ('teacher3', N'أ. خالد عمر',      N'اللغة العربية'),
+    ('teacher4', N'أ. سعاد علي',      N'اللغة الإنجليزية'),
+    ('teacher5', N'أ. عمر محمد',      N'الحاسوب');
+DECLARE @k INT = 1, @tu VARCHAR(50), @tn NVARCHAR(100), @ts NVARCHAR(100);
+WHILE @k <= 5
+BEGIN
+    SELECT @tu = username, @tn = full_name, @ts = subject FROM @t WHERE n = @k;
+    IF NOT EXISTS (SELECT 1 FROM Users WHERE username = @tu)
+    BEGIN
+        IF @uIdentity = 1
+            INSERT INTO Users (username, password, role, full_name, department) VALUES (@tu, 'teach123', 'Teacher', @tn, @ts);
+        ELSE
+            INSERT INTO Users (user_id, username, password, role, full_name, department)
+            VALUES ((SELECT ISNULL(MAX(user_id), 0) + 1 FROM Users), @tu, 'teach123', 'Teacher', @tn, @ts);
+    END
+    UPDATE Subjects SET teacher_username = @tu WHERE subject_name = @ts AND teacher_username IS NULL;
+    SET @k += 1;
+END
+
+-- الدرجات التجريبية تُنسب لمعلم كل مادة
+UPDATE g SET g.teacher = sub.teacher_username
+FROM Grades g JOIN Subjects sub ON sub.subject_id = g.subject_id
+WHERE sub.teacher_username IS NOT NULL AND g.teacher = 'teacher1';
+
+-- ---------- 6) أولياء الأمور: ولي أمر له أكثر من ابن ----------
+IF NOT EXISTS (SELECT 1 FROM Users WHERE username = 'guardian2')
+BEGIN
+    IF @uIdentity = 1
+        INSERT INTO Users (username, password, role, full_name) VALUES ('guardian2', 'guard123', 'Guardian', N'سالم إبراهيم');
+    ELSE
+        INSERT INTO Users (user_id, username, password, role, full_name)
+        VALUES ((SELECT ISNULL(MAX(user_id), 0) + 1 FROM Users), 'guardian2', 'guard123', 'Guardian', N'سالم إبراهيم');
+END
+
+-- guardian1 له ثلاثة أبناء، و guardian2 له ابنان
+INSERT INTO GuardianStudents (guardianUsername, studentId)
+SELECT v.guardian, v.code
+FROM (VALUES ('guardian1', 'ST-2026-001'), ('guardian1', 'ST-2026-002'), ('guardian1', 'ST-2026-006'),
+             ('guardian2', 'ST-2026-004'), ('guardian2', 'ST-2026-005')) v(guardian, code)
+WHERE EXISTS (SELECT 1 FROM Students s WHERE s.student_code = v.code)
+  AND NOT EXISTS (SELECT 1 FROM GuardianStudents g WHERE g.studentId = v.code);
+
+-- ---------- 7) رسائل تجريبية بين المعلمين وولي الأمر ----------
+IF NOT EXISTS (SELECT 1 FROM Messages)
+BEGIN
+    INSERT INTO Messages (sender, receiver, studentId, title, body, sentAt, isRead)
+    VALUES ('teacher1', 'guardian1', 'ST-2026-001', N'مستوى محمد في الرياضيات',
+            N'السلام عليكم، أود إبلاغكم أن محمد يحتاج إلى مراجعة إضافية في المنزل قبل الامتحان النهائي. نرجو متابعته.',
+            DATEADD(DAY, -2, GETDATE()), 1);
+    DECLARE @first INT = SCOPE_IDENTITY();
+
+    INSERT INTO Messages (sender, receiver, studentId, title, body, sentAt, isRead, replyTo)
+    VALUES ('guardian1', 'teacher1', 'ST-2026-001', N'رد: مستوى محمد في الرياضيات',
+            N'وعليكم السلام، شكراً على المتابعة. سنخصص له وقتاً يومياً للمراجعة، وهل يمكن إرسال تمارين إضافية؟',
+            DATEADD(DAY, -1, GETDATE()), 0, @first);
+
+    INSERT INTO Messages (sender, receiver, studentId, title, body, sentAt, isRead)
+    VALUES ('teacher2', 'guardian1', 'ST-2026-002', N'تأخر سارة في الحضور',
+            N'نلاحظ تأخر سارة عن الحصة الأولى في الأيام الأخيرة، نرجو الاهتمام بموعد الحضور.',
+            DATEADD(HOUR, -5, GETDATE()), 0);
+END
+-- ---------- 8) ربط البيانات التجريبية بالفصل الحالي ----------
+DECLARE @cur INT = (SELECT TOP 1 id FROM SchoolTerms WHERE isCurrent = 1);
+IF @cur IS NOT NULL
+BEGIN
+    UPDATE Grades SET term_id = @cur WHERE term_id IS NULL;
+    UPDATE Attendance SET term_id = @cur WHERE term_id IS NULL;
+END
 GO
 
 PRINT N'تمت إضافة البيانات التجريبية بنجاح';

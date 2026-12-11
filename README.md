@@ -39,12 +39,12 @@ It was built with **Java (Swing)** and **SQL Server** as the course project for 
 
 | Role | What they can do |
 |---|---|
-| 👨‍💼 **Administrator** | Live dashboard (students, teachers, subjects, pending grades, open appeals, attendance rate, charts) · Manage students and link them to guardians · Manage user accounts and roles · Approve entered grades · Decide on grade appeals · Printable reports with export to Excel |
-| 👩‍🏫 **Teacher** | Record daily attendance (present / absent / late) · Enter marks per assessment component (coursework 20, midterm 30, final 50) |
-| 🎒 **Student** | View approved results with totals, grade bands and pass / fail · View attendance history · Submit a grade appeal and follow its status |
-| 👪 **Guardian** | Follow the results and attendance of their linked children |
+| 👨‍💼 **Administrator** | **Academic years with first and second terms, and the current term** · **Grade distribution per term: the administrator defines the grade components (coursework, midterm, final, quizzes…) and the mark of each, totalling 100** · Live dashboard (students, teachers, subjects, pending grades, open appeals, attendance rate, charts) · Manage students and link them to guardians · **Add teachers and assign each one their own subject** · Manage user accounts, reset passwords and **link each guardian to their own children** · Approve entered grades · Decide on grade appeals · **Student certificates: preview, print (one student or a whole class) and export to Excel** · Printable reports with export to Excel · **Import students from Excel** (downloadable template, row-by-row validation before import) · **Annual final certificate** combining both terms · **Absence report** · **Audit log** of every important action · One-click database backup |
+| 👩‍🏫 **Teacher** | Enter marks **only for their own subject** for each grade component of the current term (as defined by the administrator) · Record daily attendance (present / absent / late, with editing of saved days) · **Absence report with a direct message to the guardian** · **Send messages to guardians and read their replies** |
+| 🎒 **Student** | View approved results with totals, grade bands and pass / fail · **Print their term certificate or annual final certificate, or save it as Excel** · View attendance history · Submit a grade appeal and follow its status |
+| 👪 **Guardian** | **Follow all of their children** in one table, then open each child's results and attendance · **Message their children's teachers and reply to them** |
 
-Every user signs in through **one login screen**, and the system opens the dashboard that matches the account's role.
+Every user signs in through **one login screen** by **choosing their username from a list**, and the system opens the dashboard that matches the account's role. Every user can **change their password** from the top bar. Passwords are stored **hashed** (salted SHA-256), and existing plain-text passwords are upgraded automatically at the next sign-in.
 
 ## 🧱 Object-Oriented Design
 
@@ -53,25 +53,29 @@ Every user signs in through **one login screen**, and the system opens the dashb
 | **Encapsulation** | All model classes keep their fields `private` and expose getters / setters |
 | **Inheritance** | `Administrator`, `Teacher`, `Student`, `Guardian` extend `User`; screens extend `BasePage`; dashboards extend `BaseDashboard` |
 | **Abstract classes** | `User` (`showDashboard()`), `BasePage`, `BaseDashboard` (`buildPages()`) |
-| **Interfaces** | `Validatable`, implemented by `GradeRecord` and `GradeAppeal` |
-| **Polymorphism** | `showDashboard()` in every user type; `UserDAO.login()` returns the right `User` subtype |
-| **Records & Enums** | `GradeRecord`, `AttendanceRecord` · `AttendanceStatus`, `AssessmentComponent` |
-| **Exception handling** | Custom `AuthenticationException` and `ValidationException`, `try-with-resources` for JDBC, transactions with `rollback()` |
+| **Interfaces** | DAO interfaces (`UserDAO`, `StudentDAO`, `SubjectDAO`, `MessageDAO`…) implemented in `dao.impl` · `Validatable` (`GradeRecord`, `GradeAppeal`, `Message`) · `Communicable` (`Teacher`, `Guardian`) · `Report` · `Refreshable` (`BasePage`) · `Exporter` (`CertificateExcelExporter`) · `CertificateData` (`Certificate`, `AnnualCertificate`) · Java's `Printable` (`CertificatePrinter`) |
+| **Polymorphism** | `showDashboard()` in every user type; `UserFactory` returns the right `User` subtype; services work with DAO interfaces returned by `DAOFactory` |
+| **Records & Enums** | `GradeRecord`, `AttendanceRecord`, `AuditEntry`, `AbsenceRow`, `ImportRow` · `AttendanceStatus`, `AssessmentComponent`, `CertificateType` (each constant builds its own certificate kind) |
+| **Exception handling** | `try / catch` around every database call and user action, custom `AuthenticationException` and `ValidationException`, `try-with-resources` for JDBC, transactions with `rollback()`, and a global handler in `Main` that shows any unexpected error in a message |
 
 ## 📊 Result calculation
 `ResultCalculator` groups a student's approved marks by subject and applies:
 - **Grade bands:** Excellent ≥ 85 · Very Good ≥ 75 · Good ≥ 65 · Pass ≥ 50 · Weak < 50
-- **Success rule:** total ≥ 50 **and** final exam ≥ 40% of its maximum
+- **Success rule:** total ≥ 50 **and** the component marked as the final exam ≥ 40% of its maximum
+- **Grade distribution:** set per term by the administrator (default: coursework 20 · midterm 30 · final 50)
 
 ## 🗂️ Project structure
 
 ```
 src/control/school/com
 ├── Main.java          entry point
-├── presentation/      Swing screens, dashboards, dialogs, theme and icons
-├── application/       services (login, students, grades, attendance, appeals) and reports
-├── domain/            users, records, enums, result calculation, validation
-└── dataaccess/        database connection and DAO classes
+├── model/             user · academic · message · enums · exception · interfaces · report
+├── dao/               DAO interfaces, DAOFactory, database connection
+│   └── impl/          SQL Server implementations of the DAO interfaces
+├── service/           services (login, users, teachers, students, grades, attendance, appeals, messages)
+│   ├── report/        reports
+│   └── export/        Excel (.xlsx) export of certificates, no external library
+└── ui/                Swing screens by user: admin · teacher · student · guardian · message · certificate · common
 database/              SchoolControlDB.sql (schema) · SampleData.sql (demo data)
 lib/                   Microsoft JDBC driver for SQL Server
 docs/                  class diagrams, JavaDoc, screenshots
@@ -84,18 +88,22 @@ SQL Server database `SchoolControlDB`:
 |---|---|
 | `Users` | Login accounts and roles |
 | `Students` | Student records, linked to `Users` |
-| `Subjects` | Subjects taught |
-| `Grades` | Mark per student, subject and component, with approval status |
+| `Subjects` | Subjects, each assigned to one teacher (`teacher_username`) |
+| `Grades` | Mark per student, subject, component and term, with approval status |
 | `Attendance` | Daily attendance |
 | `GradeAppeals` | Student appeals and the administrator's decision |
-| `GuardianStudents` | Links guardians to their children |
+| `GuardianStudents` | Links guardians to their children (one guardian can have several children) |
+| `Messages` | Messages and replies between teachers and guardians |
+| `AcademicYears` / `SchoolTerms` | Academic years, their first and second terms, and the current term (grades and attendance are stored per term) |
+| `AuditLog` | Audit log: who did what and when |
+| `GradeComponents` | Grade distribution of each term: component name, maximum mark, final-exam flag, order |
 
 ## 🚀 Getting started
 
 **Requirements:** JDK 21+ · SQL Server (Express) on port **1433** with SQL authentication (`sa`)
 
 1. **Create the database:** open `database/SchoolControlDB.sql` in SQL Server Management Studio and execute it, then `database/SampleData.sql` for demo data.
-2. **Check the connection** (server, user, password) in `src/control/school/com/dataaccess/DatabaseConnection.java`.
+2. **Check the connection** (server, user, password) in `src/control/school/com/dao/DatabaseConnection.java`.
 3. **Run it:**
    - **From Eclipse:** *File → Import → Existing Projects into Workspace*, select the project, then run `control.school.com.Main`. The JDBC driver is already included in `lib/`.
    - **Without Eclipse:** download `SchoolControlSystem.jar` from **[Releases](../../releases)** and run `java -jar SchoolControlSystem.jar`.
@@ -105,9 +113,10 @@ SQL Server database `SchoolControlDB`:
 | Role | Username | Password |
 |---|---|---|
 | Administrator | `admin` | `admin123` |
-| Teacher | `teacher1` | `teach123` |
+| Teacher (Mathematics) | `teacher1` | `teach123` |
+| Teacher (Physics) | `teacher2` | `teach123` |
 | Student | `student1` | `stud123` |
-| Guardian | `guardian1` | `guard123` |
+| Guardian (3 children) | `guardian1` | `guard123` |
 
 ## 👩‍💻 Author
 
@@ -115,6 +124,9 @@ SQL Server database `SchoolControlDB`:
 GitHub: [@rihabrizqsci-svg](https://github.com/rihabrizqsci-svg)
 
 ⭐ If you find this project useful, please give it a star!
+
+## 🎨 Credits
+Icons: [Font Awesome Free](https://fontawesome.com) — licensed under CC BY 4.0.
 
 ## 📄 License
 This project is released under the [MIT License](LICENSE).
@@ -136,12 +148,12 @@ This project is released under the [MIT License](LICENSE).
 
 | المستخدم | الصلاحيات |
 |---|---|
-| 👨‍💼 **المدير** | لوحة تحكم بالإحصائيات والرسوم البيانية · إدارة الطلاب وربطهم بأولياء الأمور · إدارة حسابات المستخدمين وصلاحياتهم · اعتماد الدرجات · البت في التظلمات · تقارير قابلة للطباعة والتصدير إلى Excel |
-| 👩‍🏫 **المعلم** | تسجيل الحضور اليومي (حاضر / غائب / متأخر) · إدخال الدرجات لكل مكون (أعمال السنة 20، النصفي 30، النهائي 50) |
-| 🎒 **الطالب** | عرض النتائج المعتمدة مع المجموع والتقدير وحالة النجاح · عرض سجل الحضور · تقديم تظلم ومتابعة حالته |
-| 👪 **ولي الأمر** | متابعة نتائج وحضور أبنائه المرتبطين بحسابه |
+| 👨‍💼 **المدير** | **السنوات الدراسية بالفصل الأول والثاني وتحديد الفصل الحالي** · **توزيع الدرجات لكل فصل: المدير يحدد مكونات الدرجة (أعمال، نصفي، نهائي، اختبارات قصيرة...) ودرجة كل مكون ومجموعها 100** · لوحة تحكم بالإحصائيات والرسوم البيانية · إدارة الطلاب وربطهم بأولياء الأمور · **إضافة المعلمين وإسناد مادة خاصة لكل معلم** · إدارة الحسابات وإعادة تعيين كلمات المرور · اعتماد الدرجات · البت في التظلمات · **شهادات الطلاب: معاينة وطباعة (لطالب أو لصف كامل) وتصدير إلى Excel** · تقارير قابلة للطباعة والتصدير إلى Excel · **استيراد الطلاب من Excel** (نموذج جاهز للتنزيل وفحص كل سطر قبل الاستيراد) · **الشهادة النهائية للعام** بجمع الفصلين · **تقرير الغياب** · **سجل العمليات** لكل العمليات المهمة · نسخة احتياطية لقاعدة البيانات بضغطة زر |
+| 👩‍🏫 **المعلم** | رصد درجات **مادته فقط** لكل مكون من مكونات الفصل الحالي (كما حددها المدير) · تسجيل الحضور اليومي (حاضر / غائب / متأخر مع تعديل الأيام المسجلة) · **تقرير الغياب مع مراسلة ولي الأمر مباشرة** · **مراسلة أولياء الأمور وقراءة ردودهم** |
+| 🎒 **الطالب** | عرض النتائج المعتمدة مع المجموع والتقدير وحالة النجاح · **طباعة شهادة الفصل أو الشهادة النهائية للعام أو حفظها Excel** · عرض سجل الحضور · تقديم تظلم ومتابعة حالته |
+| 👪 **ولي الأمر** | متابعة **كل أبنائه** في جدول واحد ثم عرض نتائج وحضور كل ابن · **مراسلة معلمي أبنائه والرد عليهم** |
 
-يدخل كل مستخدم من **شاشة دخول واحدة**، ويفتح النظام لوحة التحكم المناسبة لصلاحيته.
+يدخل كل مستخدم من **شاشة دخول واحدة** باختيار **اسمه من قائمة المستخدمين**، ويفتح النظام لوحة التحكم المناسبة لصلاحيته، ويستطيع أي مستخدم **تغيير كلمة المرور** من الشريط العلوي. وتُخزَّن كلمات المرور **مشفرة** (SHA-256 مع Salt)، وتُشفَّر كلمات المرور القديمة تلقائياً عند أول دخول.
 
 ## 🧱 التصميم كائني التوجه (OOP)
 
@@ -150,14 +162,15 @@ This project is released under the [MIT License](LICENSE).
 | **التغليف** | كل حقول الكلاسات `private` مع دوال getters و setters |
 | **الوراثة** | `Administrator` و`Teacher` و`Student` و`Guardian` ترث من `User`، والشاشات ترث من `BasePage`، ولوحات التحكم ترث من `BaseDashboard` |
 | **الكلاسات المجردة** | `User` و`BasePage` و`BaseDashboard` |
-| **الواجهات** | `Validatable`، يطبقها `GradeRecord` و`GradeAppeal` |
-| **تعدد الأشكال** | `showDashboard()` في كل أنواع المستخدمين، و`UserDAO.login()` يرجع النوع المناسب من `User` |
-| **Records و Enums** | `GradeRecord` و`AttendanceRecord` · `AttendanceStatus` و`AssessmentComponent` |
-| **معالجة الاستثناءات** | استثناءات مخصصة `AuthenticationException` و`ValidationException`، و`try-with-resources` مع JDBC، والمعاملات مع `rollback()` |
+| **الواجهات** | واجهات DAO (`UserDAO` و`StudentDAO` و`SubjectDAO` و`MessageDAO`...) وتنفيذها في `dao.impl` · `Validatable` (`GradeRecord` و`GradeAppeal` و`Message`) · `Communicable` (`Teacher` و`Guardian`) · `Report` · `Refreshable` (`BasePage`) · `Exporter` (`CertificateExcelExporter`) · `CertificateData` (`Certificate` و`AnnualCertificate`) · `Printable` من جافا (`CertificatePrinter`) |
+| **تعدد الأشكال** | `showDashboard()` في كل أنواع المستخدمين، و`UserFactory` يرجع النوع المناسب من `User`، والخدمات تتعامل مع واجهات DAO من `DAOFactory` |
+| **Records و Enums** | `GradeRecord` و`AttendanceRecord` و`AuditEntry` و`AbsenceRow` و`ImportRow` · `AttendanceStatus` و`AssessmentComponent` و`CertificateType` (كل قيمة تبني نوع شهادتها) |
+| **معالجة الاستثناءات** | `try / catch` حول كل عملية على قاعدة البيانات وكل إجراء من المستخدم، واستثناءات مخصصة `AuthenticationException` و`ValidationException`، و`try-with-resources` مع JDBC، والمعاملات مع `rollback()`، ومعالج عام في `Main` يعرض أي خطأ غير متوقع في رسالة |
 
 ## 📊 حساب النتائج
 - **التقديرات:** ممتاز ≥ 85 · جيد جداً ≥ 75 · جيد ≥ 65 · مقبول ≥ 50 · ضعيف أقل من 50
-- **قاعدة النجاح:** المجموع ≥ 50 **و** درجة النهائي لا تقل عن 40% من درجته
+- **قاعدة النجاح:** المجموع ≥ 50 **و** درجة المكون المحدد كامتحان نهائي لا تقل عن 40% من درجته
+- **توزيع الدرجات:** يحدده المدير لكل فصل (الافتراضي: أعمال السنة 20 · النصفي 30 · النهائي 50)
 
 ## 🚀 طريقة التشغيل
 
@@ -174,9 +187,10 @@ This project is released under the [MIT License](LICENSE).
 | الصلاحية | اسم المستخدم | كلمة المرور |
 |---|---|---|
 | مدير | `admin` | `admin123` |
-| معلم | `teacher1` | `teach123` |
+| معلم (الرياضيات) | `teacher1` | `teach123` |
+| معلم (الفيزياء) | `teacher2` | `teach123` |
 | طالب | `student1` | `stud123` |
-| ولي أمر | `guardian1` | `guard123` |
+| ولي أمر (3 أبناء) | `guardian1` | `guard123` |
 
 ## 👩‍💻 تصميم وتطوير
 

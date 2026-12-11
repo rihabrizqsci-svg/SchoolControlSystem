@@ -1,8 +1,17 @@
 /bin/
 
+# Generated JavaDoc (HTML) - a zipped copy is kept in docs/JavaDoc.zip
+/doc/
+
 # Runnable jar - uploaded to GitHub Releases, not kept in the repository
 /dist/
 
 # Submission files sent to the doctor - kept outside the repository
 /S3_262605.zip
 /docs/S3_262605.pdf
+
+# Licensed font files (e.g. A Jannat LT) - used locally, not uploaded to GitHub
+/fonts/
+
+# Screenshots and test images made while developing - not part of the project
+/Claude outputs/
