@@ -74,9 +74,12 @@ public class LoginFrame extends JFrame {
         JLabel uni = new JLabel(UITheme.SCHOOL_NAME + " · 2026", SwingConstants.CENTER);
         uni.setFont(UITheme.font(Font.PLAIN, 11));
         uni.setForeground(new Color(0xC9, 0xDB, 0xEC));
-        JPanel bottom = new JPanel(new GridLayout(2, 1, 0, 2));
+        JLabel supervisor = UITheme.supervisor(Color.WHITE);
+        supervisor.setFont(UITheme.font(Font.BOLD, 13));
+        JPanel bottom = new JPanel(new GridLayout(3, 1, 0, 2));
         bottom.setOpaque(false);
         bottom.add(credit);
+        bottom.add(supervisor);
         bottom.add(uni);
         GridBagConstraints bc = new GridBagConstraints();
         bc.gridy = 1;

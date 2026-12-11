@@ -228,12 +228,13 @@ public abstract class BaseDashboard extends JFrame {
         menu.setBorder(new EmptyBorder(16, 0, 0, 0));
         side.add(menu, BorderLayout.NORTH);
 
-        JPanel footer = new JPanel(new GridLayout(3, 1, 0, 4));
+        JPanel footer = new JPanel(new GridLayout(4, 1, 0, 4));
         footer.setOpaque(false);
         footer.setBorder(new EmptyBorder(10, 0, 14, 0));
         lblClock.setHorizontalAlignment(SwingConstants.CENTER);
         footer.add(lblClock);
         footer.add(UITheme.credit(new Color(0xC9, 0xDB, 0xEC)));
+        footer.add(UITheme.supervisor(new Color(0xC9, 0xDB, 0xEC)));
         JLabel uni = new JLabel(UITheme.SCHOOL_NAME + " · 2026", SwingConstants.CENTER);
         uni.setFont(UITheme.font(Font.PLAIN, 11));
         uni.setForeground(new Color(0x8F, 0xA8, 0xC2));

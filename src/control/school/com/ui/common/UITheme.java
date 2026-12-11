@@ -48,6 +48,8 @@ public final class UITheme {
     public static final String APP_VERSION = "الإصدار 5.0";
     /** حقوق التصميم والتطوير */
     public static final String DEVELOPER = "تصميم وتطوير: م. رحاب النويصري";
+    /** المشرف على المشروع */
+    public static final String SUPERVISOR = "تحت إشراف: د. ربيع العلواني";
 
     private UITheme() {
     }
@@ -118,6 +120,14 @@ public final class UITheme {
     }
 
     /** @return سطر حقوق التصميم والتطوير */
+    /** @return سطر "تحت إشراف" بنفس تنسيق سطر حقوق التطوير */
+    public static JLabel supervisor(Color color) {
+        JLabel l = new JLabel(SUPERVISOR, SwingConstants.CENTER);
+        l.setFont(font(Font.PLAIN, 12));
+        l.setForeground(color);
+        return l;
+    }
+
     public static JLabel credit(Color color) {
         JLabel l = new JLabel(DEVELOPER, SwingConstants.CENTER);
         l.setFont(font(Font.PLAIN, 12));

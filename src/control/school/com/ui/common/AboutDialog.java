@@ -35,6 +35,7 @@ public class AboutDialog extends JDialog {
         root.add(sep);
         root.add(Box.createVerticalStrut(12));
         root.add(center(text(UITheme.DEVELOPER, Font.BOLD, 16, UITheme.ACCENT)));
+        root.add(center(text(UITheme.SUPERVISOR, Font.BOLD, 15, UITheme.PRIMARY)));
         root.add(center(text("Java Swing · SQL Server · 2026", Font.PLAIN, 12, UITheme.MUTED)));
         root.add(center(text("الأيقونات: Font Awesome Free (CC BY 4.0)", Font.PLAIN, 11, UITheme.MUTED)));
         root.add(Box.createVerticalStrut(16));
