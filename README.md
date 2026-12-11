@@ -68,6 +68,20 @@ Every user signs in through **one login screen** by **choosing their username fr
 - **Success rule:** total ≥ 50 **and** the component marked as the final exam ≥ 40% of its maximum
 - **Grade distribution:** set per term by the administrator (default: coursework 20 · midterm 30 · final 50)
 
+## 📐 Class diagrams
+
+<img src="docs/diagrams/uml_overview.svg" alt="Layered architecture" width="850">
+
+| Diagram | What it shows |
+|---|---|
+| [Architecture overview](docs/diagrams/uml_overview.svg) | The four layers and how the packages depend on each other |
+| [Model 1 – users](docs/diagrams/uml_model_users.svg) | `User` hierarchy, interfaces, exceptions, enumerations, messages |
+| [Model 2 – academic](docs/diagrams/uml_model_academic.svg) | Terms, grade distribution, grades, results, certificates |
+| [Data access (DAO)](docs/diagrams/uml_dao.svg) | DAO interfaces, `DAOFactory`, `DatabaseConnection` and the SQL Server implementations |
+| [Services](docs/diagrams/uml_services.svg) | Use-case services, reports (Template Method), Excel and password hashing |
+| [UI 1 – shared](docs/diagrams/uml_ui_common.svg) | Login, base pages and dashboards, messages, certificates |
+| [UI 2 – users](docs/diagrams/uml_ui_users.svg) | Screens of the administrator, teacher, student and guardian |
+
 ## 🗂️ Project structure
 
 ```
@@ -84,7 +98,7 @@ src/control/school/com
 └── ui/                Swing screens by user: admin · teacher · student · guardian · message · certificate · common
 database/              SchoolControlDB.sql (schema) · SampleData.sql (demo data)
 lib/                   Microsoft JDBC driver for SQL Server
-docs/                  class diagrams, JavaDoc, screenshots
+docs/                  UML class diagrams (diagrams/), screenshots, JavaDoc
 ```
 
 ## 🗄️ Database
@@ -181,6 +195,18 @@ This project is released under the [MIT License](LICENSE).
 | **تعدد الأشكال** | `showDashboard()` في كل أنواع المستخدمين، و`UserFactory` يرجع النوع المناسب من `User`، والخدمات تتعامل مع واجهات DAO من `DAOFactory` |
 | **Records و Enums** | `GradeRecord` و`AttendanceRecord` و`AuditEntry` و`AbsenceRow` و`ImportRow` · `AttendanceStatus` و`AssessmentComponent` و`CertificateType` (كل قيمة تبني نوع شهادتها) |
 | **معالجة الاستثناءات** | `try / catch` حول كل عملية على قاعدة البيانات وكل إجراء من المستخدم، واستثناءات مخصصة `AuthenticationException` و`ValidationException`، و`try-with-resources` مع JDBC، والمعاملات مع `rollback()`، ومعالج عام في `Main` يعرض أي خطأ غير متوقع في رسالة |
+
+## 📐 مخططات الكلاسات (UML)
+
+| المخطط | المحتوى |
+|---|---|
+| [نظرة عامة على الطبقات](docs/diagrams/uml_overview.svg) | الطبقات الأربع وعلاقة الحزم ببعضها |
+| [النموذج 1 – المستخدمون](docs/diagrams/uml_model_users.svg) | وراثة `User`، والواجهات، والاستثناءات، والتعدادات، والرسائل |
+| [النموذج 2 – الأكاديمي](docs/diagrams/uml_model_academic.svg) | الفصول، وتوزيع الدرجات، والدرجات، والنتائج، والشهادات |
+| [الوصول للبيانات (DAO)](docs/diagrams/uml_dao.svg) | واجهات DAO و`DAOFactory` و`DatabaseConnection` وتنفيذها على SQL Server |
+| [الخدمات](docs/diagrams/uml_services.svg) | خدمات حالات الاستخدام، والتقارير (Template Method)، وExcel، وتشفير كلمات المرور |
+| [الشاشات 1 – المشتركة](docs/diagrams/uml_ui_common.svg) | الدخول، والصفحات الأساسية، والرسائل، والشهادات |
+| [الشاشات 2 – المستخدمون](docs/diagrams/uml_ui_users.svg) | شاشات المدير والمعلم والطالب وولي الأمر |
 
 ## 📊 حساب النتائج
 - **التقديرات:** ممتاز ≥ 85 · جيد جداً ≥ 75 · جيد ≥ 65 · مقبول ≥ 50 · ضعيف أقل من 50
