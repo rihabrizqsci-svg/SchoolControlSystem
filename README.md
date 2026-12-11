@@ -29,11 +29,15 @@
 
 It was built with **Java (Swing)** and **SQL Server** as the course project for **PGCS653 – Advanced Object-Oriented Programming**, Department of Computer Science, **Omar Al-Mukhtar University**, Fall 2026.
 
-## 🖼️ Screenshots
+## 🖼️ Screenshots · صور من النظام
 
-| Login | Administrator dashboard |
+| | |
 |:---:|:---:|
-| <img src="docs/screenshots/login.png" alt="Login screen" width="420"> | <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="420"> |
+| <img src="docs/screenshots/login.png" alt="Login" width="420"><br>**Login** · تسجيل الدخول | <img src="docs/screenshots/dashboard.png" alt="Administrator dashboard" width="420"><br>**Administrator dashboard** · لوحة تحكم المدير |
+| <img src="docs/screenshots/academic-years.png" alt="Academic years & terms" width="420"><br>**Academic years & terms** · السنوات الدراسية والفصول | <img src="docs/screenshots/grade-scheme.png" alt="Grade distribution per term" width="420"><br>**Grade distribution per term** · توزيع الدرجات لكل فصل |
+| <img src="docs/screenshots/enter-grades.png" alt="Teacher: entering marks" width="420"><br>**Teacher: entering marks** · المعلم: رصد الدرجات | <img src="docs/screenshots/attendance.png" alt="Teacher: daily attendance" width="420"><br>**Teacher: daily attendance** · المعلم: تسجيل الحضور |
+| <img src="docs/screenshots/certificates.png" alt="Student certificates" width="420"><br>**Student certificates** · شهادات الطلاب | <img src="docs/screenshots/absence-report.png" alt="Absence report" width="420"><br>**Absence report** · تقرير الغياب |
+| <img src="docs/screenshots/guardian.png" alt="Guardian: following their children" width="420"><br>**Guardian: following their children** · ولي الأمر: متابعة الأبناء | <img src="docs/screenshots/audit-log.png" alt="Audit log" width="420"><br>**Audit log** · سجل العمليات |
 
 ## ✨ Features
 
@@ -72,9 +76,11 @@ src/control/school/com
 ├── model/             user · academic · message · enums · exception · interfaces · report
 ├── dao/               DAO interfaces, DAOFactory, database connection
 │   └── impl/          SQL Server implementations of the DAO interfaces
-├── service/           services (login, users, teachers, students, grades, attendance, appeals, messages)
+├── service/           services (login, users, students, academic years, grade distribution, grades,
+│   │                  attendance, certificates, appeals, messages, audit log, backup, Excel import)
 │   ├── report/        reports
-│   └── export/        Excel (.xlsx) export of certificates, no external library
+│   ├── export/        Excel (.xlsx) reading and writing, no external library
+│   └── security/      password hashing
 └── ui/                Swing screens by user: admin · teacher · student · guardian · message · certificate · common
 database/              SchoolControlDB.sql (schema) · SampleData.sql (demo data)
 lib/                   Microsoft JDBC driver for SQL Server
@@ -117,6 +123,15 @@ SQL Server database `SchoolControlDB`:
 | Teacher (Physics) | `teacher2` | `teach123` |
 | Student | `student1` | `stud123` |
 | Guardian (3 children) | `guardian1` | `guard123` |
+
+## 🗓️ Development timeline
+
+| Date | Stage |
+|---|---|
+| 8 Nov 2026 | User classes and the OOP structure (inheritance, abstract classes), database connection |
+| 15 Nov 2026 | Swing screens connected to SQL Server, bilingual README |
+| 6 Dec 2026 | SQL Server JDBC driver, screenshots, MIT license, first release (v1.0.0) |
+| 11 Dec 2026 | Packages reorganised (model / dao / service / ui) with interfaces · academic years and terms · grade distribution per term · certificates (term and annual) · password hashing · audit log · Excel import · absence report · teacher ↔ guardian messaging |
 
 ## 👩‍💻 Author
 
@@ -191,6 +206,15 @@ This project is released under the [MIT License](LICENSE).
 | معلم (الفيزياء) | `teacher2` | `teach123` |
 | طالب | `student1` | `stud123` |
 | ولي أمر (3 أبناء) | `guardian1` | `guard123` |
+
+## 🗓️ مراحل تطوير المشروع
+
+| التاريخ | المرحلة |
+|---|---|
+| 8 نوفمبر 2026 | كلاسات المستخدمين وهيكل البرمجة كائنية التوجه (الوراثة والكلاسات المجردة)، والاتصال بقاعدة البيانات |
+| 15 نوفمبر 2026 | شاشات Swing وربطها بقاعدة بيانات SQL Server، وملف README بلغتين |
+| 6 ديسمبر 2026 | مكتبة الاتصال بـ SQL Server، وصور الشاشات، والترخيص، والإصدار الأول (v1.0.0) |
+| 11 ديسمبر 2026 | تنظيم الكلاسات في حزم (model / dao / service / ui) مع الواجهات · السنوات الدراسية والفصول · توزيع الدرجات لكل فصل · الشهادات (الفصل ونهاية العام) · تشفير كلمات المرور · سجل العمليات · الاستيراد من Excel · تقرير الغياب · المراسلة بين المعلم وولي الأمر |
 
 ## 👩‍💻 تصميم وتطوير
 
