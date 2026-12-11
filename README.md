@@ -13,6 +13,9 @@
 ![UI](https://img.shields.io/badge/UI-Arabic%20RTL-2E7D32?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
+**Developed by:** Eng. Rehab Alnuwaisri &nbsp;·&nbsp; **Supervised by:** Dr. Rabie Al-Alwani<br>
+**تصميم وتطوير:** م. رحاب النويصري &nbsp;·&nbsp; **تحت إشراف:** د. ربيع العلواني
+
 **[English](#english) · [العربية](#arabic)**
 
 <img src="docs/screenshots/dashboard.png" alt="Administrator dashboard" width="850">
@@ -152,6 +155,8 @@ SQL Server database `SchoolControlDB`:
 **Eng. Rehab Alnuwaisri** — Postgraduate student, Department of Computer Science, Omar Al-Mukhtar University
 GitHub: [@rihabrizqsci-svg](https://github.com/rihabrizqsci-svg)
 
+**Supervised by:** Dr. Rabie Al-Alwani — course PGCS653 Advanced Object-Oriented Programming
+
 ⭐ If you find this project useful, please give it a star!
 
 ## 🎨 Credits
@@ -245,6 +250,8 @@ This project is released under the [MIT License](LICENSE).
 ## 👩‍💻 تصميم وتطوير
 
 **م. رحاب النويصري** — طالبة دراسات عليا، قسم علوم الحاسوب، جامعة عمر المختار
+
+**تحت إشراف:** د. ربيع العلواني — مقرر PGCS653 البرمجة كائنية التوجه المتقدمة
 
 ⭐ إذا أعجبك المشروع لا تنسَ وضع نجمة!
 
