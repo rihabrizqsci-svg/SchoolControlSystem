@@ -58,8 +58,8 @@ Every user signs in through **one login screen** by **choosing their username fr
 | Concept | Where it is applied |
 |---|---|
 | **Encapsulation** | All model classes keep their fields `private` and expose getters / setters |
-| **Inheritance** | `Administrator`, `Teacher`, `Student`, `Guardian` extend `User`; screens extend `BasePage`; dashboards extend `BaseDashboard` |
-| **Abstract classes** | `User` (`showDashboard()`), `BasePage`, `BaseDashboard` (`buildPages()`) |
+| **Inheritance** | Multilevel: `Person` ← `User` ← `Administrator`, `Teacher`, `Student`, `Guardian`; screens extend `BasePage`; dashboards extend `BaseDashboard` |
+| **Abstract classes** | `Person`, `User` (`showDashboard()`), `BasePage`, `BaseDashboard` (`buildPages()`) |
 | **Interfaces** | DAO interfaces (`UserDAO`, `StudentDAO`, `SubjectDAO`, `MessageDAO`…) implemented in `dao.impl` · `Validatable` (`GradeRecord`, `GradeAppeal`, `Message`) · `Communicable` (`Teacher`, `Guardian`) · `Report` · `Refreshable` (`BasePage`) · `Exporter` (`CertificateExcelExporter`) · `CertificateData` (`Certificate`, `AnnualCertificate`) · Java's `Printable` (`CertificatePrinter`) |
 | **Polymorphism** | `showDashboard()` in every user type; `UserFactory` returns the right `User` subtype; services work with DAO interfaces returned by `DAOFactory` |
 | **Records & Enums** | `GradeRecord`, `AttendanceRecord`, `AuditEntry`, `AbsenceRow`, `ImportRow` · `AttendanceStatus`, `AssessmentComponent`, `CertificateType` (each constant builds its own certificate kind) |
@@ -197,8 +197,8 @@ This project is released under the [MIT License](LICENSE).
 | المفهوم | مكان تطبيقه |
 |---|---|
 | **التغليف** | كل حقول الكلاسات `private` مع دوال getters و setters |
-| **الوراثة** | `Administrator` و`Teacher` و`Student` و`Guardian` ترث من `User`، والشاشات ترث من `BasePage`، ولوحات التحكم ترث من `BaseDashboard` |
-| **الكلاسات المجردة** | `User` و`BasePage` و`BaseDashboard` |
+| **الوراثة** | وراثة متعددة المستويات: `Person` ← `User` ← `Administrator` و`Teacher` و`Student` و`Guardian`، والشاشات ترث من `BasePage`، ولوحات التحكم ترث من `BaseDashboard` |
+| **الكلاسات المجردة** | `Person` و`User` و`BasePage` و`BaseDashboard` |
 | **الواجهات** | واجهات DAO (`UserDAO` و`StudentDAO` و`SubjectDAO` و`MessageDAO`...) وتنفيذها في `dao.impl` · `Validatable` (`GradeRecord` و`GradeAppeal` و`Message`) · `Communicable` (`Teacher` و`Guardian`) · `Report` · `Refreshable` (`BasePage`) · `Exporter` (`CertificateExcelExporter`) · `CertificateData` (`Certificate` و`AnnualCertificate`) · `Printable` من جافا (`CertificatePrinter`) |
 | **تعدد الأشكال** | `showDashboard()` في كل أنواع المستخدمين، و`UserFactory` يرجع النوع المناسب من `User`، والخدمات تتعامل مع واجهات DAO من `DAOFactory` |
 | **Records و Enums** | `GradeRecord` و`AttendanceRecord` و`AuditEntry` و`AbsenceRow` و`ImportRow` · `AttendanceStatus` و`AssessmentComponent` و`CertificateType` (كل قيمة تبني نوع شهادتها) |

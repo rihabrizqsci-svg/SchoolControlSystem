@@ -14,7 +14,6 @@ import java.util.List;
 // OOP: Interface — Teacher يطبق الواجهة Communicable
 public class Teacher extends User implements Communicable {
     private String department;
-    private String fullName;
     private List<String> subjects = new ArrayList<>(); // المواد المسندة لهذا المعلم
 
     public Teacher(String username, String password, String department) {
@@ -28,14 +27,6 @@ public class Teacher extends User implements Communicable {
 
     public void setDepartment(String department) {
         this.department = department;
-    }
-
-    public String getFullName() {
-        return fullName == null || fullName.isBlank() ? getUsername() : fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
     }
 
     /** @return نسخة من قائمة مواد المعلم (لا يمكن تعديل القائمة الأصلية من الخارج - Encapsulation) */

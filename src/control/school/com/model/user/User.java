@@ -6,7 +6,8 @@ package control.school.com.model.user;
  * {@link #showDashboard()} التي يعيد تعريفها كل نوع مستخدم (Polymorphism).</p>
  */
 // OOP: Abstraction — كلاس مجرد لا يمكن إنشاء كائن منه مباشرة، ترث منه Administrator و Teacher و Student و Guardian
-public abstract class User {
+// OOP: Inheritance — User يرث من Person (وراثة متعددة المستويات: Person ← User ← Student)
+public abstract class User extends Person {
 
     // OOP: Encapsulation — الحقول private ولا يُوصل لها إلا عبر getters و setters
     private String username;
@@ -14,6 +15,7 @@ public abstract class User {
     private String role;
 
     public User(String username, String password, String role) {
+        super(0, null, null); // الاسم الكامل والبريد يُضافان لاحقاً عبر setFullName / setEmail
         this.username = username;
         this.password = password;
         this.role = role;
@@ -33,6 +35,17 @@ public abstract class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    /** @return الاسم الكامل (من Person)، أو اسم المستخدم إذا لم يُسجل الاسم */
+    public String getFullName() {
+        String name = getName();
+        return name == null || name.isBlank() ? username : name;
+    }
+
+    /** يحفظ الاسم الكامل في حقل name الموروث من Person. */
+    public void setFullName(String fullName) {
+        setName(fullName);
     }
 
     public String getRole() {

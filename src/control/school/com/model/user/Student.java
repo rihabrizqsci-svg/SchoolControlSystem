@@ -10,15 +10,7 @@ public class Student extends User {
     private String studentId;
     private String gradeLevel;
     private String major;
-    private String fullName; // الاسم الكامل (عمود full_name في جدول Students)
-
-    public String getFullName() {
-        return fullName == null || fullName.isBlank() ? getUsername() : fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
+    // الاسم الكامل موروث من Person عبر User (getFullName / setFullName)
 
     // المُشيد الأول: يقبل 5 قيم (مخصص للواجهة الرسومية والشاشات)
     // OOP: Overloading (Constructor) — مُشيدان بنفس الاسم وعدد معاملات مختلف (5 هنا، و 3 في الأسفل)

@@ -10,19 +10,9 @@ import control.school.com.model.interfaces.Communicable;
 // OOP: Inheritance — Guardian يرث من الكلاس المجرد User
 // OOP: Interface — Guardian يطبق الواجهة Communicable
 public class Guardian extends User implements Communicable {
-    private String fullName;
-
     public Guardian(String username, String password, String fullName) {
         super(username, password, "Guardian");
-        this.fullName = fullName;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+        setFullName(fullName); // الاسم يُحفظ في Person
     }
 
     // OOP: Overriding — تنفيذ دالة الواجهة Communicable: ولي الأمر يراسل المعلمين
@@ -34,6 +24,6 @@ public class Guardian extends User implements Communicable {
     // OOP: Overriding (Polymorphism) — إعادة تعريف الدالة المجردة من User
     @Override
     public void showDashboard() {
-        System.out.println("Welcome Guardian: " + getUsername() + " | " + fullName);
+        System.out.println("Welcome Guardian: " + getUsername() + " | " + getFullName());
     }
 }
