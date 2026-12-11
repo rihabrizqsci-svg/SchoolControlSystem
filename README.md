@@ -77,6 +77,8 @@ Every user signs in through **one login screen** by **choosing their username fr
 
 | Diagram | What it shows |
 |---|---|
+| ⭐ [**Class diagram – domain model**](docs/diagrams/uml_class_diagram.svg) ([PDF](docs/diagrams/uml_class_diagram.pdf)) | All model classes with attributes, methods and relationships: inheritance, realization, association with multiplicity, composition, dependency |
+| ⭐ [**Complete class diagram**](docs/diagrams/uml_complete.svg) ([PDF](docs/diagrams/uml_complete.pdf)) | Every class of the program (all four layers) and the relationships between them |
 | [Architecture overview](docs/diagrams/uml_overview.svg) | The four layers and how the packages depend on each other |
 | [Model 1 – users](docs/diagrams/uml_model_users.svg) | `User` hierarchy, interfaces, exceptions, enumerations, messages |
 | [Model 2 – academic](docs/diagrams/uml_model_academic.svg) | Terms, grade distribution, grades, results, certificates |
@@ -205,6 +207,8 @@ This project is released under the [MIT License](LICENSE).
 
 | المخطط | المحتوى |
 |---|---|
+| ⭐ [**مخطط الكلاسات – نموذج النظام**](docs/diagrams/uml_class_diagram.svg) ([PDF](docs/diagrams/uml_class_diagram.pdf)) | كل كلاسات النموذج بخصائصها ودوالها وعلاقاتها: الوراثة، والتطبيق، والارتباط مع التعددية، والتركيب، والاعتماد |
+| ⭐ [**مخطط الكلاسات الكامل**](docs/diagrams/uml_complete.svg) ([PDF](docs/diagrams/uml_complete.pdf)) | كل كلاسات البرنامج في الطبقات الأربع والعلاقات بينها |
 | [نظرة عامة على الطبقات](docs/diagrams/uml_overview.svg) | الطبقات الأربع وعلاقة الحزم ببعضها |
 | [النموذج 1 – المستخدمون](docs/diagrams/uml_model_users.svg) | وراثة `User`، والواجهات، والاستثناءات، والتعدادات، والرسائل |
 | [النموذج 2 – الأكاديمي](docs/diagrams/uml_model_academic.svg) | الفصول، وتوزيع الدرجات، والدرجات، والنتائج، والشهادات |
